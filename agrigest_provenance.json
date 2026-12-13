@@ -1,0 +1,27 @@
+{
+  "project": "AgriGest KNN methods paper",
+  "source": "IFPRI and LARES (2004), Benin: Small Farmer Survey, 1998, Harvard Dataverse V3",
+  "doi": "10.7910/DVN/8HBVFZ",
+  "source_url": "https://doi.org/10.7910/DVN/8HBVFZ",
+  "download_date_reported_by_authors": "2026-11-17",
+  "repository_verification_date": "2026-12-12",
+  "source_use_policy": "AGRODEP catalogue permits use, modification and distribution with due credit and citation. Exact Harvard V3 licence label not independently retrieved.",
+  "use_policy_url": "https://agrodep.org/node/1229",
+  "price_basis": 1998,
+  "upstream_scope": "The supplied merged cache and pre-existing SMOTE cache are preserved. Original survey-module merge and imputation/SMOTE generation scripts are unavailable; neither is reconstructed or claimed to be reproduced.",
+  "augmented_dataset": "570 records, 285 per outcome; no row-level donor or synthetic flag was supplied.",
+  "fitting_scope": "Two separate stratified five-fold searches on a 70/30 split of the augmented cache. Both p=2, uniform weights, seed7. Restricted3–33 retains K3; full1–49 bestK1.",
+  "survey_scope": "Original demonstration is unweighted; village clustering and department strata are not incorporated into fitting or uncertainty. Do not make population estimates.",
+  "cached_files": [
+    {
+      "path": "data/agrigest_benin_1998_merged.csv",
+      "bytes": 368903,
+      "sha256": "913d7a91f425bcd1e5b4bb606c03e2bce0c467cc62953a8e7d0fb1aa55e83030"
+    },
+    {
+      "path": "data/agrigest_benin_1998_smote.csv",
+      "bytes": 89101,
+      "sha256": "88e4f631c76b537ecd8c198c8fd4de28f156ef010f3926e056e4acb5b90685bb"
+    }
+  ]
+}
