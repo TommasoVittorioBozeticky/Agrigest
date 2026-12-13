@@ -1,5 +1,7 @@
 # AgriGest — Agricultural Credit Classification in Benin
 
+This repository presents an illustrative K-nearest neighbours (KNN) framework for AgriGest using a synthetic experimental dataset constructed from historical survey data and augmented with SMOTE. The historical survey serves as the reference for dataset construction and exploratory comparisons, not as an independent evaluation sample. The project also proposes institution-informed variables for future data collection within AgriGest. It is a methodological demonstration, not a validated credit-scoring model.
+
 ## Files
 
 | File | Purpose |
@@ -12,8 +14,8 @@
 | `agrigest_config.py` | Defines predictors, target, relative paths and random seed. |
 | `agrigest_verify_results.py` | Checks computed results against the supplied reference outputs and the paper. |
 | `agrigest_run_all.py` | Runs the complete workflow and records software versions, seed, checksum, runtime and memory usage. |
-| `data/agrigest_benin_1998_smote.csv` | Model input: 570 historical and synthetic records, balanced between receipt and non-receipt. |
-| `data/agrigest_benin_1998_merged.csv` | Historical household data used for descriptive statistics and exploratory analysis. |
+| `data/agrigest_benin_1998_smote.csv` | Model input: synthetic experimental dataset of 570 records, constructed from the historical reference sample using SMOTE and balanced between receipt and non-receipt. |
+| `data/agrigest_benin_1998_merged.csv` | Historical reference data used as the basis for synthetic dataset construction and for descriptive and exploratory comparisons. |
 | `agrigest_requirements.txt` | Reference dependency versions for Python 3.12. |
 | `agrigest_provenance.json` | Dataset source, download date, checksums, analytical settings and reconstruction limits. |
 | `reference_results/` | Original cross-validation results and K = 1 predictions used for verification. |
@@ -39,9 +41,9 @@ Results are generated in `outputs/`; no precomputed results are required. The wo
 
 **Research question:** To what extent can financial, productive and socioeconomic characteristics distinguish between smallholder households in Benin that received credit and those that did not?
 
-The historical observed-outcome sample contains **297 households**: 285 credit recipients and 12 non-recipients. Four recipients have an unavailable application response, so these are not 297 confirmed applicants. Unknown receipt outcomes are excluded rather than classified as non-receipt.
+The historical reference is the **1998 Benin Small Farmer Survey**. The merged file contains 899 households, of which 297 have a known credit-receipt outcome: 285 credit recipients and 12 non-recipients. Four recipients have an unavailable application response, so these are not 297 confirmed applicants. Unknown receipt outcomes are excluded rather than classified as non-receipt.
 
-The supplied SMOTE-augmented dataset contains **570 records**, with 285 records in each class. These are not 570 independently observed households. The survey and monetary price basis remain **1998**.
+The dataset used for KNN training, cross-validation and testing is the **synthetic experimental dataset**, constructed from the 297 historical reference records by generating 273 additional non-recipient records with SMOTE (Synthetic Minority Over-sampling Technique). The resulting dataset contains **570 records**, with 285 records in each class. It retains the historical reference records and includes synthetic observations; it is not a fully generated dataset or a sample of 570 independently observed households. The reference survey year and monetary price basis remain **1998**. SMOTE was used as a dataset construction technique for methodological illustration, not to establish improved predictive performance on real-world observations.
 
 Target: `target_credit_received`:
 
@@ -67,18 +69,18 @@ The classifier uses 12 predictors:
 - Log-transformed reported household income.
 - Log-transformed distance to a passable road.
 
-The three logarithmic predictors use `log(1 + x)`. Household identifiers, village codes and survey weights are excluded from the predictor matrix.
+The three logarithmic predictors use `log(1 + x)`. Household identifiers, survey year, village codes and survey weights are excluded from the predictor matrix.
 
 ### Model selection
 
-A stratified **70/30 split** produces **399 training records** and **171 test records**. The split and shuffled five-fold stratified cross-validation both use **random seed 7**.
+A stratified **70/30 split** of the synthetic experimental dataset produces **399 training records** and **171 test records**. The split and shuffled five-fold stratified cross-validation both use **random seed 7**.
 
 The pipeline combines `StandardScaler` and `KNeighborsClassifier`. All 12 predictors are standardised within each training fold. KNN uses **Euclidean distance** and **uniform neighbour voting**. Selection maximises the mean validation **F1-score for credit recipients, class 1**.
 
 Two separate searches are performed:
 
 - Odd K values from **1 to 49** select **K = 1**.
-- Odd K values from **3 to 33** select **K = 3**, retained as the final illustrative model.
+- Odd K values from **3 to 33** select **K = 3**, retained as the final illustrative model to reduce reliance on a single neighbour.
 
 Both configurations are compared with a training-fitted **majority-class baseline** on the same test observations. Saved models remain fitted on the training subset; test observations are not subsequently added to training.
 
@@ -120,19 +122,19 @@ Predictor-distribution figures and correlation matrices are also generated.
 | Test class-1 F1 | 0.9512 | 0.8684 |
 | Test confusion matrix | `[[85, 0], [8, 78]]` | `[[85, 0], [20, 66]]` |
 
-The retained K = 3 model correctly classifies **151 of 171 records**. The 20 errors are false negatives: recorded recipients predicted as non-recipients.
+Within the synthetic experimental dataset, the retained K = 3 model correctly classifies **151 of 171 test records**. The 20 errors are false negatives: recorded recipients predicted as non-recipients.
 
-The majority-class baseline has **50% balanced accuracy**. K = 3 has lower fold variation and a smaller training–validation gap than K = 1, but also lower validation F1. It is not the unrestricted optimum. Fold standard deviation is not a confidence interval.
+The majority-class baseline has **50% balanced accuracy**. K = 3 has lower fold variation and a smaller training–validation gap than K = 1, but also lower validation F1. It is not the unrestricted optimum, and its selection does not establish better generalisation or that overfitting has been resolved. Fold standard deviation is not a confidence interval.
 
 ## Interpretation and limitations
 
-SMOTE was applied **before splitting** the supplied dataset. Related original and generated records may therefore appear across training, validation and test subsets. These results illustrate classification within the augmented dataset; they do not establish predictive performance on independent contemporary farmers.
+Median imputation and SMOTE were applied **before splitting** to construct the synthetic experimental dataset. Related original and generated records may therefore appear across training, validation and test subsets. These results describe classification within this constructed environment; they do not establish independent predictive validity or generalisability to contemporary farmers in Benin. SMOTE generates no additional independently observed households and may produce fractional values for binary or count predictors.
 
-The training scripts read an already complete augmented dataset. The original upstream merge, median-imputation and SMOTE-generation scripts were not supplied. Reproduction starts from the cached CSV files and does not reconstruct those earlier operations.
+The training scripts read the already complete synthetic experimental dataset; they do not perform imputation or SMOTE. The original upstream merge, median-imputation and SMOTE-generation scripts were not supplied. Reproduction starts from the cached CSV files and does not reconstruct those earlier operations.
 
-Models and evaluation are unweighted and do not account for village clustering or department stratification. Results are not national population estimates, causal effects or validated probabilities of loan approval.
+Models and evaluation are unweighted and do not account for village clustering or department stratification. Results are not national population estimates, causal effects or validated probabilities of loan approval. The joint classifier does not separately confirm or reject the three exploratory variable-group hypotheses (H1–H3).
 
-The bank-informed variables proposed in the paper concern future data collection. They are distinct from the 12 predictors used here. AgriGest would need contemporary application records and independent validation before operational use.
+The institution-informed variables proposed in Appendix A of the paper concern future data collection. They are distinct from the 12 predictors used here (Appendix B). AgriGest would need contemporary application records, with pre-decision predictors and separately recorded approval and receipt outcomes, to train and independently validate a new model before operational use. Future evaluation should split original observations first and fit preprocessing and any optional oversampling within training folds only. This demonstration must not be used to approve or refuse loans or exclude farmers.
 
 ## Verification
 
@@ -141,6 +143,8 @@ The complete workflow and minimal example were executed with the reference depen
 Verification compares calculated outputs with the supplied reference files and paper values. It stops on a mismatch rather than substituting archived results. Execution metadata are saved to help assess differences across environments.
 
 ## Source
+
+Historical reference used to construct the synthetic experimental dataset:
 
 IFPRI and LARES (2004), *Benin: Small Farmer Survey, 1998*, Harvard Dataverse, Version 3.
 
